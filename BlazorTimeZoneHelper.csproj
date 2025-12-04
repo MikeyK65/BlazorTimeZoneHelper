@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <None Include=".azure\config" />
+    <None Include=".github\workflows\azure-deploy.yml" />
   </ItemGroup>
 
 </Project>
