@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 env:
-  AZURE_WEBAPP_NAME: 'app-timezone-pt9m8n'    # Set this to your application's name
+  AZURE_WEBAPP_NAME: 'BlazorTimeZoneHelper'    # Set this to your application's name
   AZURE_WEBAPP_PACKAGE_PATH: '.'              # Set this to the path to your web app project
   DOTNET_VERSION: '10.0.x'                    # Set this to the .NET version to use
 
