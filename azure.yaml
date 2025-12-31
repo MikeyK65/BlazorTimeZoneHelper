@@ -4,7 +4,7 @@
 # name: azure-subscription-name
 
 # The name of the environment (e.g., dev, test, prod)
-name: blazor-timezone-helper
+name: BlazorTimeZoneHelper
 
 # Services configuration
 services:
