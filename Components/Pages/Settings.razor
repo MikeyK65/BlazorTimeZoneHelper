@@ -8,19 +8,19 @@
 
 <div class="settings-container">
     <div class="settings-header">
-        <h1>?? Settings</h1>
+        <h1>⚙️ Settings</h1>
         <p class="subtitle">Configure your timezone preferences</p>
     </div>
 
     <!-- Action Buttons at Top -->
     <div class="settings-actions">
-        <button class="btn btn-primary" @onclick="SaveSettings">?? Save Settings</button>
-        <button class="btn btn-secondary" @onclick="GoHome">? Back to Home</button>
+        <button class="btn btn-primary" @onclick="SaveSettings">💾 Save Settings</button>
+        <button class="btn btn-secondary" @onclick="GoHome">← Back to Home</button>
     </div>
 
     @if (showSaveSuccess)
     {
-        <div class="success-message">? Settings saved successfully!</div>
+        <div class="success-message">✅ Settings saved successfully!</div>
     }
 
     <div class="settings-content">
@@ -89,13 +89,13 @@
                     <input 
                         type="text" 
                         class="search-input" 
-                        placeholder="?? Search timezones... (e.g., 'London', 'New York', 'Tokyo')"
+                        placeholder="🔍 Search timezones... (e.g., 'London', 'New York', 'Tokyo')"
                         @oninput="OnSearchInput"
                         @bind="searchQuery"
                         @bind:after="UpdateFilteredTimeZones" />
                     @if (!string.IsNullOrEmpty(searchQuery))
                     {
-                        <button class="clear-search" @onclick="ClearSearch">?</button>
+                        <button class="clear-search" @onclick="ClearSearch" aria-label="Clear search">✕</button>
                     }
                 </div>
 
