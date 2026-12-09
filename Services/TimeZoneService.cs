@@ -26,22 +26,44 @@ public class TimeZoneService
     {
         _localStorage = localStorage;
         
-        // Load all system timezones
+        // Load all time zones the runtime knows. In the browser these use IANA IDs, e.g. "Europe/London".
         _availableTimeZones = TimeZoneInfo.GetSystemTimeZones()
-            .Select(tz => (tz.Id, tz.DisplayName))
-            .OrderBy(tz => tz.DisplayName)
+            .Where(tz => tz.Id.Contains('/') && !tz.Id.StartsWith("Etc/", StringComparison.Ordinal))
+            .OrderBy(tz => tz.BaseUtcOffset).ThenBy(tz => tz.Id, StringComparer.Ordinal)
+            .Select(tz => (tz.Id, Describe(tz)))
             .ToList();
 
         // Default: select initial timezones (will be overridden by LoadSettingsAsync if available)
         _selectedTimeZoneIds = new HashSet<string>(new[]
         {
-            "GMT Standard Time",
-            "Eastern Standard Time",
-            "Romance Standard Time",
-            "AUS Eastern Standard Time",
-            "Central European Standard Time",
-            "India Standard Time"
+            LondonTimeZoneId,
+            "America/New_York",
+            "Europe/Madrid",
+            "Australia/Sydney",
+            "Europe/Warsaw",
+            "Asia/Kolkata"
         });
+    }
+
+    /// <summary>The reference time zone for the time picker.</summary>
+    public const string LondonTimeZoneId = "Europe/London";
+
+    /// <summary>"(UTC+05:30) Asia/Kolkata": the standard offset plus the IANA ID, which names a city people can search for.</summary>
+    private static string Describe(TimeZoneInfo tz)
+    {
+        var offset = tz.BaseUtcOffset;
+        var sign = offset < TimeSpan.Zero ? "-" : "+";
+        return $"(UTC{sign}{offset.Duration():hh\\:mm}) {tz.Id.Replace('_', ' ')}";
+    }
+
+    /// <summary>Settings saved by the old server version used Windows IDs ("GMT Standard Time"); convert them.</summary>
+    private string? Normalise(string id)
+    {
+        if (_availableTimeZones.Any(tz => tz.Id == id))
+            return id;
+        return TimeZoneInfo.TryConvertWindowsIdToIanaId(id, out var iana) && _availableTimeZones.Any(tz => tz.Id == iana)
+            ? iana
+            : null;
     }
 
     public async Task InitializeAsync()
@@ -59,7 +81,9 @@ public class TimeZoneService
         var savedTimeZones = await _localStorage.GetItemAsync<List<string>>(SELECTED_TIMEZONES_KEY);
         if (savedTimeZones != null && savedTimeZones.Any())
         {
-            _selectedTimeZoneIds = new HashSet<string>(savedTimeZones);
+            var ids = savedTimeZones.Select(Normalise).OfType<string>().ToHashSet();
+            if (ids.Count > 0)
+                _selectedTimeZoneIds = ids;
         }
 
         // Load display mode
@@ -156,7 +180,7 @@ public class TimeZoneService
     public DateTime GetDefaultLondonTime()
     {
         // Get current date and time in London timezone
-        var londonTz = TimeZoneInfo.FindSystemTimeZoneById("GMT Standard Time");
+        var londonTz = TimeZoneInfo.FindSystemTimeZoneById(LondonTimeZoneId);
         var nowUtc = DateTime.UtcNow;
         var nowLondon = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, londonTz);
         

@@ -3,7 +3,6 @@
 @using BlazorTimeZoneHelper.Models
 @inject TimeZoneService TimeZoneService
 @inject NavigationManager Navigation
-@rendermode InteractiveServer
 
 <PageTitle>Settings - Time Zone Helper</PageTitle>
 
@@ -90,7 +89,7 @@
                     <input 
                         type="text" 
                         class="search-input" 
-                        placeholder="?? Search timezones... (e.g., 'London', 'US', 'Eastern')"
+                        placeholder="?? Search timezones... (e.g., 'London', 'New York', 'Tokyo')"
                         @oninput="OnSearchInput"
                         @bind="searchQuery"
                         @bind:after="UpdateFilteredTimeZones" />

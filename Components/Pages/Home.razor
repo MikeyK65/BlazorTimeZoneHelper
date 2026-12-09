@@ -1,9 +1,8 @@
-﻿@page "/"
+@page "/"
 @using BlazorTimeZoneHelper.Services
 @using BlazorTimeZoneHelper.Models
 @inject TimeZoneService TimeZoneService
 @inject NavigationManager Navigation
-@rendermode InteractiveServer
 
 <PageTitle>Time Zone Helper</PageTitle>
 
@@ -587,9 +586,9 @@
 
     private void UpdateTimeZones()
     {
-        // Reference timezone is London (GMT Standard Time)
+        // Reference timezone is London
         displayMode = TimeZoneService.GetDisplayMode();
-        timeZones = TimeZoneService.GetTimeZonesForReference(selectedTime, "GMT Standard Time");
+        timeZones = TimeZoneService.GetTimeZonesForReference(selectedTime, TimeZoneService.LondonTimeZoneId);
     }
 
     private string GetCardClass(TimeZoneDisplayModel tz)

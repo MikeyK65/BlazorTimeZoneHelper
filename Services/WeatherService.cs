@@ -8,29 +8,30 @@ public class WeatherService
 {
     private readonly HttpClient _httpClient;
     
-    // Major city coordinates for each timezone
+    // Major city coordinates for each timezone, keyed by IANA ID
     private readonly Dictionary<string, (double Lat, double Lon, string City)> _timezoneLocations = new()
     {
-        { "GMT Standard Time", (51.5074, -0.1278, "London") },
-        { "Eastern Standard Time", (40.7128, -74.0060, "New York") },
-        { "Romance Standard Time", (40.4168, -3.7038, "Madrid") },
-        { "AUS Eastern Standard Time", (-33.8688, 151.2093, "Sydney") },
-        { "Central European Standard Time", (52.2297, 21.0122, "Warsaw") },
-        { "India Standard Time", (28.6139, 77.2090, "New Delhi") },
-        { "Pacific Standard Time", (34.0522, -118.2437, "Los Angeles") },
-        { "Central Standard Time", (41.8781, -87.6298, "Chicago") },
-        { "Mountain Standard Time", (39.7392, -104.9903, "Denver") },
-        { "China Standard Time", (39.9042, 116.4074, "Beijing") },
-        { "Tokyo Standard Time", (35.6762, 139.6503, "Tokyo") },
-        { "Singapore Standard Time", (1.3521, 103.8198, "Singapore") },
-        { "W. Europe Standard Time", (48.8566, 2.3522, "Paris") },
-        { "Central Europe Standard Time", (52.5200, 13.4050, "Berlin") },
-        { "E. Europe Standard Time", (50.4501, 30.5234, "Kyiv") },
-        { "Russian Standard Time", (55.7558, 37.6173, "Moscow") },
-        { "Arabian Standard Time", (25.2048, 55.2708, "Dubai") },
-        { "Egypt Standard Time", (30.0444, 31.2357, "Cairo") },
-        { "South Africa Standard Time", (-26.2041, 28.0473, "Johannesburg") },
-        { "New Zealand Standard Time", (-36.8485, 174.7633, "Auckland") }
+        { "Europe/London", (51.5074, -0.1278, "London") },
+        { "America/New_York", (40.7128, -74.0060, "New York") },
+        { "Europe/Madrid", (40.4168, -3.7038, "Madrid") },
+        { "Australia/Sydney", (-33.8688, 151.2093, "Sydney") },
+        { "Europe/Warsaw", (52.2297, 21.0122, "Warsaw") },
+        { "Asia/Kolkata", (28.6139, 77.2090, "New Delhi") },
+        { "America/Los_Angeles", (34.0522, -118.2437, "Los Angeles") },
+        { "America/Chicago", (41.8781, -87.6298, "Chicago") },
+        { "America/Denver", (39.7392, -104.9903, "Denver") },
+        { "Asia/Shanghai", (39.9042, 116.4074, "Beijing") },
+        { "Asia/Tokyo", (35.6762, 139.6503, "Tokyo") },
+        { "Asia/Singapore", (1.3521, 103.8198, "Singapore") },
+        { "Europe/Paris", (48.8566, 2.3522, "Paris") },
+        { "Europe/Berlin", (52.5200, 13.4050, "Berlin") },
+        { "Europe/Kyiv", (50.4501, 30.5234, "Kyiv") },
+        { "Europe/Kiev", (50.4501, 30.5234, "Kyiv") },
+        { "Europe/Moscow", (55.7558, 37.6173, "Moscow") },
+        { "Asia/Dubai", (25.2048, 55.2708, "Dubai") },
+        { "Africa/Cairo", (30.0444, 31.2357, "Cairo") },
+        { "Africa/Johannesburg", (-26.2041, 28.0473, "Johannesburg") },
+        { "Pacific/Auckland", (-36.8485, 174.7633, "Auckland") }
     };
 
     public WeatherService(HttpClient httpClient)
@@ -53,11 +54,9 @@ public class WeatherService
             // Get location for this timezone
             if (!_timezoneLocations.TryGetValue(timeZoneId, out var location))
             {
-                // Try to find a fallback based on timezone display name
-                var tzInfo = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
-                var displayParts = tzInfo.DisplayName.Split(')', '(');
-                var cityName = displayParts.Length > 1 ? displayParts[1].Trim() : "Unknown";
-                
+                // No coordinates for this zone: name the city from its IANA ID ("America/Sao_Paulo" -> "Sao Paulo").
+                var cityName = timeZoneId[(timeZoneId.LastIndexOf('/') + 1)..].Replace('_', ' ');
+
                 weatherData.LocationName = cityName;
                 weatherData.HasError = true;
                 weatherData.IsLoading = false;
